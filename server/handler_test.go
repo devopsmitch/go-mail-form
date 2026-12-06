@@ -1,12 +1,15 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -303,4 +306,97 @@ func TestSendFailure(t *testing.T) {
 	srv.Handler().ServeHTTP(w, postForm("/test", validForm()))
 	assertCode(t, w, http.StatusInternalServerError)
 	assertJSON(t, w)
+}
+
+func capturingSender(got *struct{ subject, body string }) MailSender {
+	return MailSenderFunc(func(ctx context.Context, target *config.Target, from, replyTo, subject, body string, attachments []mail.Attachment) error {
+		got.subject, got.body = subject, body
+		return nil
+	})
+}
+
+func TestJSONBody(t *testing.T) {
+	var got struct{ subject, body string }
+	srv := testServer(capturingSender(&got))
+	payload := `{"from":"user@example.com","subject":"Hello","body":"This is a test message"}`
+	r := httptest.NewRequest(http.MethodPost, "/test", strings.NewReader(payload))
+	r.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(w, r)
+	assertCode(t, w, http.StatusOK)
+	if got.subject != "Hello" {
+		t.Fatalf("subject = %q", got.subject)
+	}
+}
+
+func TestMalformedJSON(t *testing.T) {
+	srv := testServer(noopSender())
+	r := httptest.NewRequest(http.MethodPost, "/test", strings.NewReader("{nope"))
+	r.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(w, r)
+	assertCode(t, w, http.StatusBadRequest)
+}
+
+func TestHTMLEscapedInSenderLine(t *testing.T) {
+	var got struct{ subject, body string }
+	srv := testServer(capturingSender(&got))
+	form := validForm()
+	form.Set("name", `<script>alert(1)</script>`)
+	w := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(w, postForm("/test", form))
+	assertCode(t, w, http.StatusOK)
+	if strings.Contains(got.body, "<script>") {
+		t.Fatalf("name not escaped: %s", got.body)
+	}
+}
+
+func TestRequestTooLarge(t *testing.T) {
+	srv := testServer(noopSender())
+	form := validForm()
+	form.Set("body", strings.Repeat("a", maxRequestBytes+1))
+	w := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(w, postForm("/test", form))
+	assertCode(t, w, http.StatusRequestEntityTooLarge)
+}
+
+func TestSubjectPrefixCountsTowardLimit(t *testing.T) {
+	srv := testServer(noopSender())
+	form := validForm()
+	form.Set("subjectPrefix", strings.Repeat("a", 300))
+	w := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(w, postForm("/test", form))
+	assertCode(t, w, http.StatusUnprocessableEntity)
+}
+
+func TestClientIPTrustedHeader(t *testing.T) {
+	r := httptest.NewRequest(http.MethodPost, "/", nil)
+	r.RemoteAddr = "10.0.0.1:1234"
+	r.Header.Set("X-Forwarded-For", "6.6.6.6, 203.0.113.9")
+	if got := clientIP(r, "X-Forwarded-For"); got != "203.0.113.9" {
+		t.Fatalf("got %q, want last entry", got)
+	}
+	r.Header.Set("X-Forwarded-For", "not-an-ip")
+	if got := clientIP(r, "X-Forwarded-For"); got != "10.0.0.1" {
+		t.Fatalf("got %q, want fallback to RemoteAddr", got)
+	}
+}
+
+func TestTooManyAttachments(t *testing.T) {
+	srv := testServer(noopSender())
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	for k, v := range validForm() {
+		mw.WriteField(k, v[0])
+	}
+	for i := 0; i <= maxAttachments; i++ {
+		fw, _ := mw.CreateFormFile("file"+strconv.Itoa(i), "a.txt")
+		fw.Write([]byte("x"))
+	}
+	mw.Close()
+	r := httptest.NewRequest(http.MethodPost, "/test", &buf)
+	r.Header.Set("Content-Type", mw.FormDataContentType())
+	w := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(w, r)
+	assertCode(t, w, http.StatusRequestEntityTooLarge)
 }

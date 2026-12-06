@@ -93,7 +93,9 @@ Other flags:
 | `redirect.error` | no | URL to redirect on error |
 | `turnstile.secretKey` | no | Cloudflare Turnstile secret key. Enables CAPTCHA verification when set |
 
-> **Rate limiting IP detection:** The client IP is resolved from the `TRUSTED_HEADER` if configured, otherwise from the direct connection address. Set `TRUSTED_HEADER=CF-Connecting-IP` behind Cloudflare, or `TRUSTED_HEADER=X-Forwarded-For` behind other reverse proxies. Leave unset if clients connect directly.
+> **Rate limiting IP detection:** The client IP is resolved from the `TRUSTED_HEADER` if configured, otherwise from the direct connection address. Set `TRUSTED_HEADER=CF-Connecting-IP` behind Cloudflare, or `TRUSTED_HEADER=X-Forwarded-For` behind other reverse proxies. Leave unset if clients connect directly. When the header holds a comma-separated list, the **last** entry is used, since that is the one appended by your proxy. Make sure your proxy is the only way to reach the service, otherwise clients can set the header themselves.
+>
+> **Cloudflare:** If you rely on `CF-Connecting-IP`, protect your origin so that only Cloudflare can reach it, either by restricting inbound traffic to [Cloudflare's IP ranges](https://www.cloudflare.com/ips/) at your firewall or by using a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/). Otherwise a client that connects to the origin directly can send its own `CF-Connecting-IP` value and bypass the rate limit.
 
 > **Note:** The `origin` check relies on the `Origin` header, which is only sent by browsers. Non-browser API clients (e.g. `curl`) won't send it, so requests will be rejected if `origin` is set. If you need both browser form submissions and API access on the same target, use `key` for API clients and `origin` for browser CORS — or create separate targets.
 
@@ -139,10 +141,10 @@ require AWS credentials.
 | Field | Required | Description |
 |---|---|---|
 | `from` | no | Visitor's email address. Used as the `Reply-To` so replies go to the visitor; the email's `From` is always the target's configured `from` |
-| `name` | no | Visitor's name, combined with `from` in the `Reply-To` |
+| `name` | no | Visitor's name, combined with `from` in the `Reply-To`. HTML-escaped in the email body |
 | `subject` | yes | Email subject (2-255 chars) |
 | `body` | yes | Email body, supports HTML (5-32000 chars) |
-| `subjectPrefix` | no | Per-request subject prefix |
+| `subjectPrefix` | no | Per-request subject prefix. Counts toward the 255-character subject limit |
 | `_gotcha` | no | Honeypot field — leave empty. Bots that fill this in are silently rejected |
 
 ## HTML Form Example
@@ -180,6 +182,7 @@ require AWS credentials.
 | `403` | Forbidden (origin mismatch) |
 | `404` | Target not found |
 | `405` | Method not allowed |
+| `413` | Request too large (over 10 MB) or more than 5 attachments |
 | `422` | Validation error (details in JSON body) |
 | `429` | Rate limited |
 | `500` | Email sending failed |

@@ -100,7 +100,8 @@ func SendMail(ctx context.Context, target *config.Target, from, replyTo, subject
 	dialer := &net.Dialer{}
 	var conn net.Conn
 	if u.Scheme == "smtps" {
-		conn, err = tls.DialWithDialer(dialer, "tcp", addr, &tls.Config{ServerName: host})
+		tlsDialer := &tls.Dialer{NetDialer: dialer, Config: &tls.Config{ServerName: host}}
+		conn, err = tlsDialer.DialContext(ctx, "tcp", addr)
 	} else {
 		conn, err = dialer.DialContext(ctx, "tcp", addr)
 	}
