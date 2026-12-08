@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/devopsmitch/go-mail-form/config"
+	"github.com/devopsmitch/go-mail-form/internal/config"
 )
 
 func cors(target *config.Target, w http.ResponseWriter, r *http.Request) bool {

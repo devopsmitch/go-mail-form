@@ -13,8 +13,8 @@ import (
 	"net/mail"
 	"strings"
 
-	"github.com/devopsmitch/go-mail-form/antispam"
-	mailpkg "github.com/devopsmitch/go-mail-form/mail"
+	"github.com/devopsmitch/go-mail-form/internal/antispam"
+	mailpkg "github.com/devopsmitch/go-mail-form/internal/mail"
 )
 
 const (

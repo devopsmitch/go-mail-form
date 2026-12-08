@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/devopsmitch/go-mail-form/config"
+	"github.com/devopsmitch/go-mail-form/internal/config"
 )
 
 func testLimiterServer() *Server {

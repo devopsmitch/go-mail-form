@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/devopsmitch/go-mail-form/antispam"
-	"github.com/devopsmitch/go-mail-form/config"
-	"github.com/devopsmitch/go-mail-form/mail"
+	"github.com/devopsmitch/go-mail-form/internal/antispam"
+	"github.com/devopsmitch/go-mail-form/internal/config"
+	"github.com/devopsmitch/go-mail-form/internal/mail"
 )
 
 // MailSender is the interface for sending email.

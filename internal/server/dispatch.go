@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/devopsmitch/go-mail-form/config"
-	"github.com/devopsmitch/go-mail-form/mail"
+	"github.com/devopsmitch/go-mail-form/internal/config"
+	"github.com/devopsmitch/go-mail-form/internal/mail"
 )
 
 // Dispatcher routes each SendMail call to the sender configured for the

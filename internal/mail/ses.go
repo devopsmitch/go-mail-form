@@ -8,7 +8,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2/types"
 
-	"github.com/devopsmitch/go-mail-form/config"
+	"github.com/devopsmitch/go-mail-form/internal/config"
 )
 
 // sesAPI is the subset of the SES v2 client used by SESSender.

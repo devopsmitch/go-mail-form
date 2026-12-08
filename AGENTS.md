@@ -27,7 +27,7 @@ Go service that relays contact form submissions (form or JSON POSTs) to email ov
 - `make test` runs `go test -race ./...`.
 
 ## Layout and tooling
-- `main.go` at the root, packages at the top level: `antispam/`, `config/`, `mail/`, `server/`.
+- `main.go` at the root, packages under `internal/`: `antispam/`, `config/`, `mail/`, `server/`.
 - Makefile with `build`, `test`, `run`, `clean`, `docker`.
 - Secrets (SMTP passwords, API keys, Turnstile secret keys, AWS credentials) never appear in code or logs. AWS credentials come from the ambient credential chain.
 - Keep the Docker image usable for Docker Compose, including the `curl` health check, until a built-in health command replaces it.

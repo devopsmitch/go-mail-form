@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/devopsmitch/go-mail-form/config"
+	"github.com/devopsmitch/go-mail-form/internal/config"
 )
 
 func TestResolveRedirectAbsolute(t *testing.T) {

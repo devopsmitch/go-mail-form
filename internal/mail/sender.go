@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/devopsmitch/go-mail-form/config"
+	"github.com/devopsmitch/go-mail-form/internal/config"
 )
 
 const sendTimeout = 30 * time.Second

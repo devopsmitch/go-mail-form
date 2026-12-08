@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/devopsmitch/go-mail-form/config"
+	"github.com/devopsmitch/go-mail-form/internal/config"
 )
 
 type rateLimiterEntry struct {

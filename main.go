@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/devopsmitch/go-mail-form/config"
-	"github.com/devopsmitch/go-mail-form/mail"
-	"github.com/devopsmitch/go-mail-form/server"
+	"github.com/devopsmitch/go-mail-form/internal/config"
+	"github.com/devopsmitch/go-mail-form/internal/mail"
+	"github.com/devopsmitch/go-mail-form/internal/server"
 )
 
 // version is set at build time via -ldflags "-X main.version=...".

@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/devopsmitch/go-mail-form/config"
-	"github.com/devopsmitch/go-mail-form/mail"
+	"github.com/devopsmitch/go-mail-form/internal/config"
+	"github.com/devopsmitch/go-mail-form/internal/mail"
 )
 
 // --- Test helpers ---
