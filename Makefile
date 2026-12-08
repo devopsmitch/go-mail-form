@@ -7,7 +7,7 @@ build:
 	CGO_ENABLED=0 go build -o $(APP_NAME) .
 
 test:
-	go test ./...
+	go test -race ./...
 
 run: build
 	PORT=$(PORT) ./$(APP_NAME)
