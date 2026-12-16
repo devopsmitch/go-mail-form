@@ -217,3 +217,9 @@ Released binaries and tagged Docker images report their version via `--version` 
 - **Secrets:** SMTP passwords, API keys, Turnstile secret keys and AWS credentials never appear in code or logs. AWS credentials come from the ambient credential chain.
 - **Releases:** Tag releases on `main` with a `v`-prefixed version (e.g. `v0.3.0`). The tag triggers the release workflow (binaries) and the Docker workflow (image tags `X.Y.Z` and `X.Y`). The binary version has no `v`.
 - **Docker health check:** Keep `curl` in the image for the Docker Compose health check until a built-in health command replaces it.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Dependencies are licensed separately under their
+own terms.
+
