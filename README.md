@@ -204,3 +204,16 @@ This project follows [Semantic Versioning](https://semver.org/). Given a version
 While the version is `0.x`, the target-file schema and API should be considered unstable and may change between minor releases. Version `1.0.0` marks the point where the target-file format and API contract are considered stable.
 
 Released binaries and tagged Docker images report their version via `--version` and in the startup log. Docker images built from `main` (untagged) report the commit SHA instead.
+
+## Development
+
+- **Layout:** `main.go` at the root, packages under `internal/`:
+  - `antispam/`: honeypot and Cloudflare Turnstile verification.
+  - `config/`: target file loading and validation.
+  - `mail/`: SMTP and SES senders, MIME message building.
+  - `server/`: HTTP handler, middleware, rate limiting and transport dispatch.
+- **Tests:** `make test` runs `go test -race ./...`. Tests fake SMTP, SES and Turnstile with interfaces and `httptest`, and never reach a real mail server, AWS or Cloudflare.
+- **Target files:** Real files in `targets/` hold credentials and are gitignored. Only `example*.json` files are committed.
+- **Secrets:** SMTP passwords, API keys, Turnstile secret keys and AWS credentials never appear in code or logs. AWS credentials come from the ambient credential chain.
+- **Releases:** Tag releases on `main` with a `v`-prefixed version (e.g. `v0.3.0`). The tag triggers the release workflow (binaries) and the Docker workflow (image tags `X.Y.Z` and `X.Y`). The binary version has no `v`.
+- **Docker health check:** Keep `curl` in the image for the Docker Compose health check until a built-in health command replaces it.
