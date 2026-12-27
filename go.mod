@@ -1,6 +1,6 @@
 module github.com/devopsmitch/go-mail-form
 
-go 1.26.1
+go 1.27.5
 
 require (
 	github.com/aws/aws-sdk-go-v2/config v1.33.2
