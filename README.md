@@ -213,6 +213,7 @@ Released binaries and tagged Docker images report their version via `--version` 
   - `mail/`: SMTP and SES senders, MIME message building.
   - `server/`: HTTP handler, middleware, rate limiting and transport dispatch.
 - **Tests:** `make test` runs `go test -race ./...`. Tests fake SMTP, SES and Turnstile with interfaces and `httptest`, and never reach a real mail server, AWS or Cloudflare.
+- **Vulnerability scan:** `make vuln` runs `govulncheck` (needs network). CI runs it in `test.yml`, so a known vulnerability also blocks image and release builds.
 - **Target files:** Real files in `targets/` hold credentials and are gitignored. Only `example*.json` files are committed.
 - **Secrets:** SMTP passwords, API keys, Turnstile secret keys and AWS credentials never appear in code or logs. AWS credentials come from the ambient credential chain.
 - **Releases:** Tag releases on `main` with a `v`-prefixed version (e.g. `v0.3.0`). The tag triggers the release workflow (binaries) and the Docker workflow (image tags `X.Y.Z` and `X.Y`). The binary version has no `v`.
